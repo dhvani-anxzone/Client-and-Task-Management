@@ -11,7 +11,7 @@ const router = Router();
  * PUT /api/v1/scope-items/:itemId
  */
 router.put(
-  "/:itemId",
+  "/:scopeId/:itemId",
   authMiddleware,
   authorize(PERMISSIONS.SCOPES.UPDATE),
   scopeItemController.update

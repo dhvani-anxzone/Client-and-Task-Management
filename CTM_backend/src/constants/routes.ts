@@ -40,11 +40,12 @@ export const ROUTES = {
         },
         ACTIVITYLOGS:{
             BASE:"/activity-logs",
-          DETAIL: "/activity-logs/task/:taskId",        }
-       
-        // DASHBOARD: {
-        //     STATS: '/dashboard/stats',
-        // },
+          DETAIL: "/activity-logs/task/:taskId",        
+        },
+         TASKLOG: {
+            BASE: "/tasklog",
+            DETAIL: "/tasklog/:id",
+            },
     },
 
 } as const;

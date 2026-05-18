@@ -1,26 +1,25 @@
 import { AppError }from "../../../core/error/AppError";
-
 import clientRepository from "../../../core/repositories/Client.repo";
 import { deleteFromCloudinary } from "../../../config/cloudinary";
 import { SortDirection } from "../../../core/types/QueryTypes";
+import { uploadToCloudinary } from "../../../config/cloudinary";
 
 class ClientService {
 //create client
-  async createClient(
-    payload: any
-  ) {
-    const { file, ...rest } = payload;
+  async createClient(payload: any, file?: Express.Multer.File) {
+    let logoUrl: string | null = null;
+    if (file) {
+    const uploaded = await uploadToCloudinary(file);
+    logoUrl = uploaded.secure_url;
+  }
     return clientRepository.create({
-       ...rest,
-      logo: payload.file?.path ?? null,
-    }
-    );
+    ...payload,
+    logo: logoUrl,
+  });
   }
 
   //get all clients
-  async getClients(
-    query: any
-  ) {
+  async getClients(query: any) {
 
     const options: any = {
 
@@ -60,17 +59,13 @@ class ClientService {
       };
     }
 
-    return clientRepository
-      .findWithQuery(options);
+    return clientRepository.findWithQuery(options);
   }
 
   //gets client by id
-  async getClientById(
-    id: string
-  ) {
+  async getClientById(id: string) {
 
-    const client =
-      await clientRepository.findById(
+    const client =  await clientRepository.findById(
         id,
         {
           include: [
@@ -94,13 +89,12 @@ class ClientService {
   //update client
   async updateClient(
     id: string,
-    payload: any
+    payload: any, 
+    file?: Express.Multer.File
   ) {
 
-    const client =
-      await clientRepository.findById(
-        id
-      );
+    const client =await clientRepository.findById(id);
+    const updateData: any = { ...payload };
 
     if (!client) {
 
@@ -109,9 +103,6 @@ class ClientService {
         id
       );
     }
-    const { file, ...rest } = payload;
-  const updateData: any = { ...rest };
-
   if (file) {
     if (client.logo) {
         await deleteFromCloudinary(client.logo).catch(() => {
@@ -119,7 +110,8 @@ class ClientService {
           console.warn(`Failed to delete old logo: ${client.logo}`);
         });
       }
-      updateData.logo = file.path;
+       const uploaded = await uploadToCloudinary(file);
+      updateData.logo = uploaded.secure_url;
     }
     await clientRepository.update({ id }, updateData);
     return this.getClientById(id);

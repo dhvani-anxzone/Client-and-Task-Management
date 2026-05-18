@@ -66,6 +66,12 @@ router.post(
   authorize(PERMISSIONS.TASKS.CREATE),
   taskController.generateTasks
 );
+router.put(
+  ROUTES.API.TASKS.DETAIL + "/estimate",
+   authMiddleware,
+  taskController.setEstimate)
+  
 console.log("Task routes loaded");
+
 
 export default router;

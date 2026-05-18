@@ -93,6 +93,12 @@ export class Task extends Model {
   declare deadline: Date | null;
 
   @Column({
+  type: DataType.INTEGER,
+  allowNull: true,
+})
+estimatedMinutes!: number | null;
+
+  @Column({
     type: DataType.DATE,
     allowNull: true,
     field: "review_sent_at",

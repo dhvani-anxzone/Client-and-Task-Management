@@ -45,6 +45,13 @@ declare service: {
     allowNull: false,
   })
   declare quantity: number;
+  
+  @Column({
+    type: DataType.BOOLEAN,
+    allowNull: false,
+    defaultValue: true,
+  })
+  declare isRepeat: boolean;
 
   @BelongsTo(() => Scope)
   declare scope: Scope;

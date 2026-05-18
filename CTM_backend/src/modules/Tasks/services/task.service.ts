@@ -30,7 +30,7 @@ class TaskService {
 
     if (query.assigneeTo) {
       filters.push({
-        field: "assigneeTo",
+        field: "assignedTo",
         operator: FilterOperator.EQ,
         value: query.assigneeTo,
       });
@@ -127,7 +127,7 @@ class TaskService {
             id: { [Op.in]: taskIds },
           },
           {
-            assigneeTo: userId,
+            assignedTo: userId,
           },
           { transaction }
         );
@@ -208,8 +208,6 @@ class TaskService {
       const existingCount = await taskRepository.count({
           scopeItemId,
         });
-// console.log("📊 existingCount:", existingCount);
-//     console.log("📊 quantity:", scopeItem.quantity);
       const remaining = scopeItem.quantity - existingCount;
 
       if (remaining <= 0) {
@@ -253,6 +251,43 @@ class TaskService {
       throw error;
     }
   }
+
+  async setEstimate(
+  taskId: string,
+  estimatedMinutes: number,
+  currentUser: any
+) {
+  const task = await taskRepository.findById(taskId);
+
+  if (!task) {
+    throw AppError.notFound("Task", taskId);
+  }
+
+  const isAssignee = task.assignedTo === currentUser.id;
+  const isPrivileged = ["ADMIN", "MANAGER"].includes(currentUser.role);
+
+  if (!isAssignee && !isPrivileged) {
+    throw AppError.permissionDenied("tasks.setEstimate");
+  }
+
+  const transaction = await sequelize.transaction();
+
+  try {
+    
+    await taskRepository.update(
+      { id: taskId },
+      { estimatedMinutes },
+      { transaction }
+    );
+
+    await transaction.commit();
+
+    return this.getTaskById(taskId);
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+}
 }
 
 export default new TaskService();

@@ -9,6 +9,7 @@ import scopeItemRoutes from './ScopeItem/scopeitem.routes';
 import taskroutes from "./Task/task.routes";
 import userRoutes from "./User/user.routes";
 import activitylogroutes from "./ActivityLog/activitylog.routes";
+import tasktimeroutes from "./TaskTimelog/tasktime.routes";
 
 //auth routes
 router.use(
@@ -43,6 +44,10 @@ router.use(
   ROUTES.API.TASKS.BASE,
   taskroutes
 );
+router.use(
+  ROUTES.API.TASKLOG.BASE,
+  tasktimeroutes
+)
 
 router.use(
   ROUTES.API.ACTIVITYLOGS.BASE,

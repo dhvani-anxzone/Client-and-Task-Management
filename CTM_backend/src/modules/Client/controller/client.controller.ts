@@ -11,8 +11,7 @@ class ClientController {
     create = typedController({
     body: createClientSchema.body
   })(async (req, res) => {
-    const client =
-      await clientService.createClient(req.body);
+    const client = await clientService.createClient(req.body, req.file);
       
     return ApiResponse.success(
       res,
@@ -60,7 +59,8 @@ class ClientController {
     const client =
       await clientService.updateClient(
         req.params.id,
-        req.body
+        req.body,
+        req.file
       );
 
     return ApiResponse.success(

@@ -74,3 +74,18 @@ export const generateTasksSchema =
       id: z.string().uuid(),
     }),
   };
+
+export const estimateSchema = {
+  params: z.object({
+    id: z.string().uuid("Invalid task ID"),
+  }),
+  body: z.object({
+    
+    estimatedMinutes: z
+      .number({
+        error: "estimateTime required",
+      })
+      .int("Must be a whole number of minutes")
+      .positive("Must be greater than 0"),
+  }),
+};

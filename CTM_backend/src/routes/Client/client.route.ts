@@ -1,7 +1,6 @@
 import { Router } from "express";
 import clientController from "../../modules/Client/controller/client.controller";
 import { authMiddleware }from "../../middlewares/auth.middleware";
-import { injectFileToBody } from "../../middlewares/injectFile";
 import { upload } from "../../middlewares/upload.middleware";
 
 const router = Router();
@@ -9,8 +8,7 @@ const router = Router();
 // POST /api/v1/clients  Create client
 router.post("/",
   authMiddleware,
-  upload.single("logo"),  
-  injectFileToBody, 
+  upload.single("logo"),   
   clientController.create
 );
   //GET /api/v1/client Get all clients
@@ -30,7 +28,6 @@ router.put(
   "/:id",
   authMiddleware,
   upload.single("logo"),  
-  injectFileToBody,
   clientController.update
 );
 //DELETE /api/v1/clients/:id  Delete client

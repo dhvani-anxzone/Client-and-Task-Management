@@ -13,7 +13,6 @@ export const typedController =
         ) => Promise<any>) =>
             async (req: AppRequest, res: Response, next: NextFunction) => {
                 try {
-                    console.log("Validating request with schema:", schema);
                     // 1. Validate Body
                     if (schema.body) {
                         req.body = await schema.body.parseAsync(req.body);
@@ -46,3 +45,4 @@ export const typedController =
                     return next(error);
                 }
             };
+            

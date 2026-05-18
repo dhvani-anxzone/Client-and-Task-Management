@@ -14,6 +14,13 @@ import { ScopeItem } from "./scopeitems.model";
 @Table({
   tableName: "scopes",
   underscored: true,
+  indexes: [
+    {
+      unique: true,
+      fields: ["client_id", "month"],
+      name: "scopes_client_id_month_unique",
+    },
+  ],
 })
 export class Scope extends Model {
   @Column({

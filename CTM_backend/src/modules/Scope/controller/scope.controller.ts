@@ -6,7 +6,8 @@ import scopeService from "../services/scope.service";
 import {
   createScopeSchema,
   getScopeByIdSchema,
-  // generateTasksSchema,
+  addScopeItemSchema,
+  getScopesByMonthSchema,
 } from "../schemas/scope.schema";
 
 class ScopeController {
@@ -17,9 +18,7 @@ class ScopeController {
   })(async (req, res) => {
 
     const result =
-      await scopeService.createScope(
-        req.body
-      );
+      await scopeService.createScope(req.body);
 
     return ApiResponse.success(
       res,
@@ -28,7 +27,14 @@ class ScopeController {
       201
     );
   });
-
+  // GET /scopes/month
+  getByMonth = typedController({
+    query: getScopesByMonthSchema.query,
+  })(async (req, res) => {
+    const result = await scopeService.getScopesByMonth(req.query.month);
+ 
+    return ApiResponse.success(res, result, "Scopes fetched successfully");
+  });
   
   //  GET SINGLE SCOPE GET /scopes/:id
    
@@ -48,27 +54,25 @@ class ScopeController {
     );
   });
 
+   // POST /scopes/:scopeId/items
+  addItem = typedController({
+    params: addScopeItemSchema.params,
+    body: addScopeItemSchema.body,
+  })(async (req, res) => {
+    const result = await scopeService.addScopeItem(
+      req.params.scopeId,
+      req.body
+    );
  
+    return ApiResponse.success(
+      res,
+      result,
+      "Scope item added successfully",
+      201
+    );
+  });
   
-  /**
-   * GENERATE TASKS
-   * POST /scopes/:id/generate-tasks
-   */
-//   generateTasks = typedController({
-//     params: generateTasksSchema.shape.params,
-//   })(async (req, res) => {
-
-//     const result =
-//       await taskService.generateTasksFromScope(
-//         req.params.id
-//       );
-
-//     return ApiResponse.success(
-//       res,
-//       result,
-//       "Tasks generated successfully"
-//     );
-//   });
+  
  }
 
 export default new ScopeController();

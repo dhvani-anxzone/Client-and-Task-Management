@@ -11,6 +11,7 @@ import {
   bulkAssignSchema,
   updateTaskStatusSchema,
   generateTasksSchema,
+  estimateSchema
 } from "../schema/task.schema";
 import { ActivityAction } from "../../../models/activitylog.model";
 
@@ -143,11 +144,8 @@ req.logActivity?.({
       "Task status updated successfully"
     );
   });
-
-  /**
-   * POST /tasks/generatetasks/:id
-   * Generate tasks from scope item
-   */
+// POST /tasks/generatetasks/:id  Generate tasks from scope item
+   
   generateTasks = typedController({
     params: generateTasksSchema.params,
   })(async (req, res) => {
@@ -173,6 +171,26 @@ req.logActivity?.({
       "Tasks generated successfully"
     );
   });
+
+ setEstimate = typedController({
+  params: estimateSchema.params,
+  body: estimateSchema.body,
+})(async (req, res) => {
+  const { id } = req.params;
+  const { estimatedMinutes } = req.body;
+
+  const result = await taskService.setEstimate(
+    id,
+    estimatedMinutes,
+    req.user
+  );
+
+  return ApiResponse.success(
+    res,
+    result,
+    "Estimate set successfully"
+  );
+});
 }
 
 export default new TaskController();
