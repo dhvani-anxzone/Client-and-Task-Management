@@ -6,19 +6,19 @@ const router = Router();
 
 // GET task timelogs
 router.get(
-  ROUTES.API.TASKLOG.BASE + "/task/:taskId",
+  "/task/:taskId",
   TaskLogController.getTaskLogs
 );
 
 // CREATE timelog
 router.post(
-  ROUTES.API.TASKLOG.BASE + "/task/:taskId",
+  "/task/:taskId",
   TaskLogController.createTimelog
 );
 
 // UPDATE timelog
 router.put(
-  ROUTES.API.TASKLOG.BASE + "/:id",
+  "/:id",
   TaskLogController.updateTimelog
 );
 

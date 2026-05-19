@@ -7,7 +7,7 @@ declare global {
       user?: {
         id: string;
         email: string;
-        role: "ADMIN" | "MANAGER" | "DESIGNER";
+        role: string;
       };
 
       /**

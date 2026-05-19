@@ -15,6 +15,16 @@ import { Task } from "./tasks.model";
   tableName: "follow_up_records",
   underscored: true,
   paranoid: true,
+  indexes: [
+    {
+      fields: ["taskId"],
+      name: "follow_up_records_task_id_idx",
+    },
+    {
+      fields: ["resolved_at"],
+      name: "follow_up_records_resolved_at_idx",
+    },
+  ],
 })
 export class FollowUp extends Model {
   @Column({

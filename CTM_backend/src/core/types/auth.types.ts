@@ -1,6 +1,6 @@
 import { Request as ExpressRequest } from "express";
 import { ActivityAction } from "../../models/activitylog.model";
-export type UserRole = "ADMIN" | "MANAGER" | "DESIGNER";
+export type UserRole = string;
 export interface UserContext {
   id: string;
   email: string;

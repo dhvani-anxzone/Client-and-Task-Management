@@ -32,6 +32,7 @@ export const createClientSchema = {
 
     email: z.string()
       .email("Invalid email address"),
+    contactPhone: z.string().optional(),
     file: fileSchema,
   }),
 };

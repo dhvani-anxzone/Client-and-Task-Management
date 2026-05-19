@@ -7,6 +7,8 @@ import { ScopeItem } from "../models/Scope/scopeitems.model";
 import { ActivityLog } from "../models/activitylog.model";
 import { Task } from "../models/tasks.model";
 import { FollowUp } from"../models/Followups.model";
+import { TaskLog } from "../models/tasklog.model";
+import { Role } from "../models/role.model";
 import { config } from './env';
 
 const sequelize = new Sequelize({
@@ -25,6 +27,8 @@ const sequelize = new Sequelize({
        Task,
        ActivityLog,
        FollowUp,
+       TaskLog,
+       Role,
      ],
     pool: {
         max: process.env.NODE_ENV === 'production' ? 10 : 5,

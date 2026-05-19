@@ -53,6 +53,13 @@ declare service: {
   })
   declare isRepeat: boolean;
 
+  @Column({
+    type: DataType.ENUM("Draft", "In Progress", "Pending Review", "Approved"),
+    allowNull: false,
+    defaultValue: "Draft",
+  })
+  declare status: "Draft" | "In Progress" | "Pending Review" | "Approved";
+
   @BelongsTo(() => Scope)
   declare scope: Scope;
     @HasMany(() => Task)

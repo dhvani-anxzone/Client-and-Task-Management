@@ -2,13 +2,41 @@ import sequelize from "../../../config/database";
 import { AppError } from "../../../core/error/AppError";
 import tasklogRepo from "../../../core/repositories/tasklog.repo";
 import taskRepo from "../../../core/repositories/task.repo";
-
+import followupRepo from "../../../core/repositories/followup.repo";
+import activitylogRepo from "../../../core/repositories/activitylog.repo";
+import { ActivityAction } from "../../../models/activitylog.model";
 
 function calcDuration(start: Date, end: Date): number {
   return Math.round((end.getTime() - start.getTime()) / 60_000);
 }
 
 class TaskLogService {
+  async checkAndTriggerOverrun(taskId: string, performerId: string, transaction?: any) {
+    const task = await taskRepo.findById(taskId, { transaction });
+    if (!task || !task.estimatedMinutes) return;
+
+    const totalLogged = await tasklogRepo.sumDuration(taskId, transaction);
+    if (totalLogged >= task.estimatedMinutes) {
+      const existing = await followupRepo.findActiveByTaskId(taskId, { transaction });
+      if (!existing) {
+        await followupRepo.create({
+          taskId,
+          triggeredAt: new Date(),
+        }, { transaction });
+
+        await activitylogRepo.create({
+          action: ActivityAction.FOLLOWUP_TRIGGERED,
+          description: `Task "${task.title}" has overrun its estimate of ${task.estimatedMinutes} minutes (${totalLogged} minutes logged).`,
+          taskId,
+          userId: performerId,
+          metadata: {
+            totalLogged,
+            estimatedMinutes: task.estimatedMinutes,
+          },
+        }, { transaction });
+      }
+    }
+  }
   // ─── GET /tasks/:id/timelogs 
 
   async getTaskTimelogs(taskId: string) {
@@ -120,6 +148,9 @@ class TaskLogService {
         },
         { transaction }
       );
+      
+      await this.checkAndTriggerOverrun(taskId, currentUser.id, transaction);
+      
       await transaction.commit();
       return log;
     } catch (err) {
@@ -188,6 +219,9 @@ class TaskLogService {
         },
         { transaction }
       );
+      
+      await this.checkAndTriggerOverrun(log.taskId, currentUser.id, transaction);
+      
       await transaction.commit();
       return tasklogRepo.findById(timelogId);
     } catch (err) {

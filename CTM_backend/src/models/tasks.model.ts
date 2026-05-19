@@ -19,6 +19,20 @@ import { FollowUp } from "./Followups.model";
   tableName: "tasks",
   underscored: true,
   paranoid: true,
+  indexes: [
+    {
+      fields: ["status"],
+      name: "tasks_status_idx",
+    },
+    {
+      fields: ["assigned_to"],
+      name: "tasks_assigned_to_idx",
+    },
+    {
+      fields: ["review_sent_at"],
+      name: "tasks_review_sent_at_idx",
+    },
+  ],
 })
 export class Task extends Model {
   @Column({
@@ -93,10 +107,30 @@ export class Task extends Model {
   declare deadline: Date | null;
 
   @Column({
-  type: DataType.INTEGER,
-  allowNull: true,
-})
-estimatedMinutes!: number | null;
+    type: DataType.INTEGER,
+    allowNull: true,
+  })
+  declare estimatedMinutes: number | null;
+
+  @Column({
+    type: DataType.ENUM(
+      "DESIGN",
+      "DEVELOPMENT",
+      "R_AND_D",
+      "QA",
+      "CONTENT",
+      "MANAGEMENT"
+    ),
+    allowNull: false,
+    defaultValue: "DESIGN",
+  })
+  declare type:
+    | "DESIGN"
+    | "DEVELOPMENT"
+    | "R_AND_D"
+    | "QA"
+    | "CONTENT"
+    | "MANAGEMENT";
 
   @Column({
     type: DataType.DATE,

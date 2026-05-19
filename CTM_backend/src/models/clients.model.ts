@@ -43,6 +43,12 @@ export class Client extends Model {
   declare email: string;
 
   @Column({
+    type: DataType.STRING,
+    allowNull: true,
+  })
+  declare contactPhone: string | null;
+
+  @Column({
     type: DataType.STRING, // stores image URL or file path
     allowNull: true,
   })

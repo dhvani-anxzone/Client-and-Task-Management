@@ -34,9 +34,10 @@ class TaskLogRepository extends BaseRepository<TaskLog> {
     });
   }
 //  (aggregation)
-  async sumDuration(taskId: string): Promise<number> {
+  async sumDuration(taskId: string, transaction?: any): Promise<number> {
     const result = await this.model.sum("duration", {
       where: { taskId },
+      transaction,
     });
     return result ?? 0;
   }

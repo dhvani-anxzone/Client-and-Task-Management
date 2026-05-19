@@ -41,17 +41,11 @@ export class User extends Model {
   })
   declare password: string;
   @Column({
-    type: DataType.ENUM(
-      "ADMIN",
-      "MANAGER",
-      "DESIGNER"
-    ),
+    type: DataType.STRING,
+    allowNull: false,
     defaultValue: "DESIGNER",
   })
-  declare role:
-    | "ADMIN"
-    | "MANAGER"
-    | "DESIGNER";
+  declare role: string;
 
 @HasMany(() => Task, {
   foreignKey: "assignedTo",

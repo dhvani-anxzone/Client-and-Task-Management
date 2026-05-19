@@ -18,6 +18,15 @@ router.get(
 );
 
 /**
+ * GET /tasks/followups/active
+ */
+router.get(
+  ROUTES.API.TASKS.FOLLOWUPS,
+  authMiddleware,
+  taskController.getActiveFollowUps
+);
+
+/**
  * GET /tasks/:id
  */
 router.get(

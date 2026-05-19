@@ -5,6 +5,10 @@ import taskRepository from "../../../core/repositories/task.repo";
 import scopeItemRepository from "../../../core/repositories/scopeitem.repo";
 import userRepository from "../../../core/repositories/userRepo";
 import { FilterCondition, FilterOperator } from "../../../core/types/QueryTypes";
+import followupRepo from "../../../core/repositories/followup.repo";
+import activitylogRepo from "../../../core/repositories/activitylog.repo";
+import { ActivityAction } from "../../../models/activitylog.model";
+import { Role } from "../../../models/role.model";
 
 class TaskService {
 
@@ -13,7 +17,16 @@ class TaskService {
 
     const filters: FilterCondition[] = [];
 
-  if (currentUser.role === "DESIGNER") {
+    const roleRecord = await Role.findOne({ where: { name: currentUser.role } });
+    if (roleRecord && roleRecord.taskTypeScope) {
+      filters.push({
+        field: "type",
+        operator: FilterOperator.IN,
+        value: roleRecord.taskTypeScope,
+      });
+    }
+
+  if (currentUser.role === "DESIGNER" || currentUser.role === "DEVELOPER") {
     filters.push({
       field: "assignedTo",
       operator: FilterOperator.EQ,
@@ -158,17 +171,37 @@ class TaskService {
         throw AppError.notFound("Task", taskId);
       }
       if (
-        currentUser.role === "DESIGNER" &&
+        (currentUser.role === "DESIGNER" || currentUser.role === "DEVELOPER") &&
         task.assignedTo !== currentUser.id
       ) {
         throw AppError.permissionDenied("You can update only your tasks");
       }
 
+      const reviewSentAt = status === "REVIEW" ? new Date() : null;
+
       await taskRepository.update(
         { id: taskId },
-        { status },
+        { status, reviewSentAt },
         { transaction }
       );
+
+      if (status === "COMPLETED" || status === "CANCELLED") {
+        const activeFollowUp = await followupRepo.findActiveByTaskId(taskId);
+        if (activeFollowUp) {
+          activeFollowUp.resolvedAt = new Date();
+          await activeFollowUp.save({ transaction });
+
+          await activitylogRepo.create({
+            action: ActivityAction.FOLLOWUP_RESOLVED,
+            description: `Alert resolved: Task "${task.title}" has been set to status ${status}.`,
+            taskId,
+            userId: currentUser.id,
+            metadata: {
+              resolvedStatus: status,
+            },
+          }, { transaction });
+        }
+      }
 
       await transaction.commit();
 
@@ -288,6 +321,68 @@ class TaskService {
     throw error;
   }
 }
+
+  async getActiveFollowUps(currentUser: any) {
+    const roleRecord = await Role.findOne({ where: { name: currentUser.role } });
+    const taskTypeScope = roleRecord?.taskTypeScope;
+
+    let activeOverruns = await followupRepo.findActiveAlerts();
+
+    if (currentUser?.role === "DESIGNER" || currentUser?.role === "DEVELOPER") {
+      activeOverruns = activeOverruns.filter(
+        (alert) => alert.task && alert.task.assignedTo === currentUser.id
+      );
+    } else if (taskTypeScope) {
+      activeOverruns = activeOverruns.filter(
+        (alert) => alert.task && taskTypeScope.includes(alert.task.type)
+      );
+    }
+
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+
+    const reviewWhere: any = {
+      status: "REVIEW",
+      reviewSentAt: {
+        [Op.lte]: threeDaysAgo,
+      },
+    };
+
+    if (currentUser?.role === "DESIGNER" || currentUser?.role === "DEVELOPER") {
+      reviewWhere.assignedTo = currentUser.id;
+    } else if (taskTypeScope) {
+      reviewWhere.type = {
+        [Op.in]: taskTypeScope,
+      };
+    }
+
+    const reviewTasks = await taskRepository.findAll(
+      reviewWhere,
+      {
+        include: ["client", "assignee"],
+      }
+    );
+
+    const mappedReviews = reviewTasks.map((task) => ({
+      id: `review-${task.id}`,
+      type: "REVIEW_OVERDUE",
+      taskId: task.id,
+      triggeredAt: task.reviewSentAt,
+      resolvedAt: null,
+      message: `Task "${task.title}" has been in review for 3+ days. Client follow-up required.`,
+      task,
+    }));
+
+    // Merge static alerts and dynamic review warnings, sorted by triggeredAt DESC
+    const merged = [...activeOverruns, ...mappedReviews];
+    merged.sort((a: any, b: any) => {
+      const timeA = new Date(a.triggeredAt).getTime();
+      const timeB = new Date(b.triggeredAt).getTime();
+      return timeB - timeA;
+    });
+
+    return merged;
+  }
 }
 
 export default new TaskService();

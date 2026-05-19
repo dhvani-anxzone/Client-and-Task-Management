@@ -5,6 +5,8 @@ const serviceSchema = z.object({
   platform: z.string().optional(),
   type: z.string().optional(),
 });
+
+const statusSchema = z.enum(["Draft", "In Progress", "Pending Review", "Approved"]);
 export const createScopeSchema = 
 {
   body: z.object({
@@ -21,6 +23,7 @@ export const createScopeSchema =
           service: serviceSchema,
           quantity: z.number().int().positive(),
           isRepeat: z.boolean().optional(),
+          status: statusSchema.optional().default('Draft'),
         })
       ).optional().default([])
   }),
@@ -41,6 +44,7 @@ export const addScopeItemSchema = {
     service: serviceSchema,
     quantity: z.number().int().positive(),
     isRepeat: z.boolean().optional(),
+    status: statusSchema.optional().default('Draft'),
   }),
 };
 
@@ -64,6 +68,7 @@ export const updateScopeItemSchema = {
 
     quantity: z.number().int().positive().optional(),
     isRepeat: z.boolean().optional(),
+    status: statusSchema.optional(),
   }),
 };
 // ─── POST /scopes/month 

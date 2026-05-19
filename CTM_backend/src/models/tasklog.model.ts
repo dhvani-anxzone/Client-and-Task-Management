@@ -15,6 +15,16 @@ import { User } from "./users.model";
   tableName: "task_time_logs",
   underscored: true,
   paranoid: false,
+  indexes: [
+    {
+      fields: ["task_id"],
+      name: "task_time_logs_task_id_idx",
+    },
+    {
+      fields: ["start_time"],
+      name: "task_time_logs_start_time_idx",
+    },
+  ],
 })
 export class TaskLog extends Model {
   @Column({

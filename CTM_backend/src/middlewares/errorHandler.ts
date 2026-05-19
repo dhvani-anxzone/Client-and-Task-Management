@@ -103,6 +103,19 @@ export const errorHandler = (err: any, req: Request, res: Response, next: NextFu
         });
     }
 
+    // Sequelize Generic Database / Connection Errors
+    if (err.name?.startsWith('Sequelize') || err.name === 'SequelizeDatabaseError') {
+        return res.status(500).json({
+            status: 'error',
+            message: 'Database Error',
+            errors: {
+                code: ErrorCode.INTERNAL_ERROR,
+                userMessage: 'A database error occurred. Please try again later.',
+            },
+            data: null,
+        });
+    }
+
     // Default: Internal Server Error
     return res.status(500).json({
         status: 'error',

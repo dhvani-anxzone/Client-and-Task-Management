@@ -16,7 +16,7 @@ export const ROUTES = {
 
         USERS: {
             BASE: '/users',
-            DETAIL: '/users/:id',
+            DETAIL: '/:id',
         },
         CLIENTS: {
         BASE: '/clients',
@@ -37,6 +37,7 @@ export const ROUTES = {
             BULK_ASSIGN: "/bulkassign",
             UPDATE_STATUS: "/:id/status",
             GENERATE_TASKS: "/generatetasks/:id",
+            FOLLOWUPS: "/followups/active",
         },
         ACTIVITYLOGS:{
             BASE:"/activity-logs",

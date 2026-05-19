@@ -58,20 +58,31 @@ class TaskController {
     params: assignTaskSchema.params,
     body: assignTaskSchema.body,
   })(async (req, res) => {
+    const previousTask = await taskService.getTaskById(req.params.id);
 
     const task = await taskService.assignTask(
         req.params.id,
         req.body.userId,
         req.user,
       );
-       console.log("🔍 req.logActivity exists?", typeof req.logActivity);
+      
+      const isReassignment = !!previousTask.assignedTo && previousTask.assignedTo !== req.body.userId;
+      
       req.logActivity?.({
-        action: ActivityAction.TASK_ASSIGNED,
-        description: `Task assigned to user ${req.body.userId}`,
+        action: isReassignment ? ActivityAction.TASK_REASSIGNED : ActivityAction.TASK_ASSIGNED,
+        description: isReassignment 
+          ? `Task reassigned from user ${previousTask.assignedTo} to user ${req.body.userId}`
+          : `Task assigned to user ${req.body.userId}`,
         taskId: req.params.id,
         metadata: {
           assignedTo: req.body.userId,
           assignedBy: req.user?.id,
+          diff: {
+            assignedTo: {
+              old: previousTask.assignedTo,
+              new: req.body.userId,
+            }
+          }
         },
       });
 
@@ -122,6 +133,7 @@ class TaskController {
     params: updateTaskStatusSchema.params,
     body: updateTaskStatusSchema.body,
   })(async (req, res) => {
+    const previousTask = await taskService.getTaskById(req.params.id);
 
     const task =
       await taskService.updateTaskStatus(
@@ -129,13 +141,22 @@ class TaskController {
         req.body.status,
         req.user,
       );
-req.logActivity?.({
-      action:      ActivityAction.STATUS_CHANGED,
-      description: `Task status changed to ${req.body.status}`,
+
+    const isCompleted = req.body.status === "COMPLETED";
+
+    req.logActivity?.({
+      action:      isCompleted ? ActivityAction.TASK_COMPLETED : ActivityAction.STATUS_CHANGED,
+      description: `Task status changed from ${previousTask.status} to ${req.body.status}`,
       taskId:      req.params.id,
       metadata: {
         newStatus:  req.body.status,
         changedBy:  req.user?.id,
+        diff: {
+          status: {
+            old: previousTask.status,
+            new: req.body.status,
+          }
+        }
       },
     });
     return ApiResponse.success(
@@ -172,12 +193,13 @@ req.logActivity?.({
     );
   });
 
- setEstimate = typedController({
+  setEstimate = typedController({
   params: estimateSchema.params,
   body: estimateSchema.body,
 })(async (req, res) => {
   const { id } = req.params;
   const { estimatedMinutes } = req.body;
+  const previousTask = await taskService.getTaskById(id);
 
   const result = await taskService.setEstimate(
     id,
@@ -185,12 +207,37 @@ req.logActivity?.({
     req.user
   );
 
+  req.logActivity?.({
+    action: ActivityAction.ESTIMATE_CHANGED,
+    description: `Task estimate changed from ${previousTask.estimatedMinutes || 0}m to ${estimatedMinutes}m`,
+    taskId: id,
+    metadata: {
+      estimatedMinutes,
+      changedBy: req.user?.id,
+      diff: {
+        estimatedMinutes: {
+          old: previousTask.estimatedMinutes,
+          new: estimatedMinutes,
+        }
+      }
+    }
+  });
+
   return ApiResponse.success(
     res,
     result,
     "Estimate set successfully"
   );
 });
+
+  getActiveFollowUps = typedController({})(async (req, res) => {
+    const alerts = await taskService.getActiveFollowUps(req.user);
+    return ApiResponse.success(
+      res,
+      alerts,
+      "Active follow-up alerts fetched successfully"
+    );
+  });
 }
 
 export default new TaskController();
